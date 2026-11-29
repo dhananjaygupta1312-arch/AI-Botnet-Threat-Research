@@ -1,0 +1,52 @@
+title: Rapid Container Respawn From External Registry (Watchdog Recovery Pattern)
+id: 3a9e1c40-bb11-4c22-8d33-987654321fed
+status: experimental
+description: >
+  Detects a container being killed and re-pulled from an external registry
+  within a short window - consistent with autonomous bot-recovery watchdog
+  behavior (CARBONATO-pattern).
+references:
+    - https://labs.cloudsecurityalliance.org/research/csa-research-note-carbonato-botnet-docker-ai-agent-20260928/
+logsource:
+    category: container
+    product: docker
+detection:
+    selection_kill:
+        Action: 'die'
+    selection_repull:
+        Action: 'pull'
+    timeframe: 30s
+    condition: selection_kill followed by selection_repull
+falsepositives:
+    - Legitimate CI/CD auto-restart policies
+    - Kubernetes self-healing deployments
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1053
+
+---
+title: High-Volume NXDOMAIN Responses to Algorithmically-Patterned Domains
+id: 9b4f2d11-cc22-4d33-9e44-abcdef123456
+status: experimental
+description: >
+  Detects a host generating many DNS queries to short, high-entropy domains
+  that mostly fail to resolve - consistent with DGA fallback C2 behavior.
+references:
+    - Conficker public analysis
+    - Mirai-derivative DGA research
+logsource:
+    category: dns
+detection:
+    selection:
+        QueryResult: 'NXDOMAIN'
+    filter:
+        QueryName|re: '^[a-z]{8,12}\.(com|net|org|info)$'
+    condition: selection and filter | count() by Computer > 20
+falsepositives:
+    - Ad-blocking/telemetry domains with similar naming patterns
+    - Some legitimate CDN load-balancing schemes
+level: high
+tags:
+    - attack.command_and_control
+    - attack.t1568.002

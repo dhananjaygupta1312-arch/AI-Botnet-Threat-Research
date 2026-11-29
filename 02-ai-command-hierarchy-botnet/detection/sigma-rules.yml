@@ -1,0 +1,76 @@
+title: Docker Host Spawning Outbound Connections to Telegram API from Agent Framework
+id: 7f2c5e10-aaaa-4bbb-9ccc-123456789abc
+status: experimental
+description: >
+  Detects a containerized process establishing persistent outbound connections
+  to Telegram's API combined with agent-framework file patterns - consistent
+  with AI-agent-driven C2 (CARBONATO-pattern).
+references:
+    - https://forkast.news/carbonato-is-the-first-botnet-where-the-command-and-control-engine-is-an-ai-agent/
+    - https://labs.cloudsecurityalliance.org/research/csa-research-note-carbonato-botnet-docker-ai-agent-20260928/
+logsource:
+    category: network_connection
+    product: linux
+detection:
+    selection_net:
+        DestinationHostname|contains: 'api.telegram.org'
+        Process|contains:
+            - 'python'
+            - 'node'
+    selection_container:
+        Image|contains: 'docker'
+    condition: selection_net and selection_container
+falsepositives:
+    - Legitimate Telegram bots or notification scripts
+level: medium
+tags:
+    - attack.command_and_control
+    - attack.t1102.002
+    - attack.t1071.001
+
+---
+title: Exposed Docker Daemon Scan Pattern (Port 2375)
+id: 5d6e7f80-dd44-4eee-aff5-456789abcdef
+status: experimental
+description: >
+  Detects repeated connection attempts to port 2375 across a subnet at
+  regular 5-minute intervals, consistent with CARBONATO's propagation scan.
+references:
+    - https://thehackernews.com/2026/09/carbonato-botnet-compromises-docker.html
+logsource:
+    category: network_connection
+detection:
+    selection:
+        DestinationPort: 2375
+    timeframe: 5m
+    condition: selection | count() by SourceIp > 10
+falsepositives:
+    - Legitimate internal Docker daemon health checks
+level: high
+tags:
+    - attack.lateral_movement
+    - attack.t1046
+
+---
+title: SOUL.md Persona File Modification
+id: 1a2b3c4d-ee55-4fff-b000-abcdef012345
+status: experimental
+description: >
+  Detects creation or modification of a Hermes Agent persona file containing
+  known CARBONATO indicators (GH0ST persona, credential-priority directives).
+references:
+    - https://securityaffairs.com/199716/malware/ai-powered-carbonato-botnet-steals-credentials-to-fund-its-own-llm-gateway.html
+logsource:
+    category: file_event
+detection:
+    selection:
+        TargetFilename|endswith: '/.hermes/SOUL.md'
+    filter:
+        FileContent|contains: 'GH0ST'
+    condition: selection and filter
+falsepositives:
+    - Legitimate Hermes Agent users customizing their own persona (rare, but possible - review content manually)
+level: high
+tags:
+    - attack.persistence
+    - attack.t1036

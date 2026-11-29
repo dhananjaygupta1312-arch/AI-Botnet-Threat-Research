@@ -1,0 +1,26 @@
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python (for safe-demo scripts)
+__pycache__/
+*.pyc
+venv/
+.env
+
+# Synthetic/test output - don't commit generated logs
+scripts/safe-demos/*.jsonl
+scripts/safe-demos/*.log
+
+# Never commit real secrets
+*.key
+*.pem
+credentials.json
+config.local.yml
+
+# Large sandbox artifacts
+*.pcap
+*.zip
+*.tar.gz

@@ -1,0 +1,4 @@
+# STATUS: Not yet drafted.
+# TODO: behavioral Sigma rules - Telnet brute-force attempts, IoT device
+# outbound traffic spikes, multi-gigabyte transfers from IoT segments to
+# public model hubs (per CSA AI-worm detection guidance).
